@@ -347,31 +347,33 @@ test('a hard bounce shakes and cracks the struck marble',()=>{
  assert.ok(q.dmg>0&&q.imps.length>0,'crack where it was struck');
 });
 
-test('a self inflicted collapse grows back down to where it broke off',()=>{
+test('a self inflicted collapse brings mixed rows until the front is back where it broke off',()=>{
  const g=loadGame();
  board(g,[[0,5,2],[1,5,7],[2,5,7]]);
  g.bolster([...g.getGrid().values()]);
  const top=g.getGrid().get('1,5');top.cap=top.load*1.25;
- const added=[[3,5],[4,5]].map(([r,c])=>{const q=g.addCell(r,c,9);q.shot=true;return q});
+ for(const [r,c] of [[3,5],[4,5],[5,5]]){const q=g.addCell(r,c,9);q.shot=true}
  g.computeLoads();
- const lost=['1,5','2,5','3,5','4,5'];
+ const front=g.pos(5,5).y,score=g.getState().score;
  run(g,.6);
- assert.ok(!g.getGrid().has('3,5'),'the bunch came down');
- run(g,4);
- const G=g.getGrid();
- for(const k of lost){const [r,c]=k.split(',').map(Number);assert.ok(G.has((r+1)+','+c),'regrown at '+k+' (shifted by the new row)')}
- assert.equal(g.getRegrow(),null,'growth finished');
- run(g,3);
- assert.equal(G.size,16,'new row of 11 plus the regrown column, nothing broke again');
+ assert.ok(!g.getGrid().has('5,5'),'the bunch came down');
+ run(g,6);
+ assert.equal(g.getPenalty(),null,'rows stopped coming');
+ let low=0,rows=new Set();for(const q of g.getGrid().values()){low=Math.max(low,g.pos(q.r,q.c).y);rows.add(q.r)}
+ assert.ok(low>=front-g.R,'the front reaches the frontmost broken marble again');
+ assert.ok(low<front+2*g.R*1.8,'and not much further');
+ assert.equal(g.getState().score,score,'no points');
+ const top0=[...g.getGrid().values()].filter(q=>q.r===0).map(q=>q.t);
+ assert.ok(new Set(top0).size>=2,'rows are mixed');
 });
 
-test('an earned collapse does not grow back',()=>{
+test('an earned collapse brings no penalty rows',()=>{
  const g=loadGame();
  board(g,[[0,4,2],[0,5,3],[1,4,7],[1,5,7],[2,4,7],[2,5,7],[3,4,9],[3,5,9]]);
  g.bolster([...g.getGrid().values()]);
  const a=g.getGrid().get('0,4');a.cap=a.load*1.6;
  g.removeCell(g.getGrid().get('0,5'));
  run(g,1.2);
- assert.equal(g.getRegrow(),null);
+ assert.equal(g.getPenalty(),null);
  assert.equal(g.getState().state,'won','the board was cleared and nothing grew back');
 });
