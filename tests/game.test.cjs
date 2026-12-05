@@ -51,9 +51,10 @@ test('levels are procedural: type counts vary, everything hangs from the ceiling
  assert.ok(paints.size>=5,'many colour patterns');
 });
 
-test('the marble pool holds 48 photographed types plus the steel ball',()=>{
+test('the marble pool holds 69 photographed types plus the steel ball',()=>{
  const g=loadGame();
- assert.equal(g.MARBLES.length,48);assert.equal(g.STEEL,48);
+ assert.equal(g.MARBLES.length,69);assert.equal(g.STEEL,69);
+ assert.equal(new Set(g.MARBLES.map(m=>m.name)).size,69,'every type has its own name');
  const picked=g.pickTypes(10);assert.equal(new Set(picked).size,10);
 });
 
@@ -344,4 +345,33 @@ test('a hard bounce shakes and cracks the struck marble',()=>{
  g.launch(p.x-22,p.y+60,0,-2400,9);
  for(let i=0;i<20;i++)g.fixed(1/120);
  assert.ok(q.dmg>0&&q.imps.length>0,'crack where it was struck');
+});
+
+test('a self inflicted collapse grows back down to where it broke off',()=>{
+ const g=loadGame();
+ board(g,[[0,5,2],[1,5,7],[2,5,7]]);
+ g.bolster([...g.getGrid().values()]);
+ const top=g.getGrid().get('1,5');top.cap=top.load*1.25;
+ const added=[[3,5],[4,5]].map(([r,c])=>{const q=g.addCell(r,c,9);q.shot=true;return q});
+ g.computeLoads();
+ const lost=['1,5','2,5','3,5','4,5'];
+ run(g,.6);
+ assert.ok(!g.getGrid().has('3,5'),'the bunch came down');
+ run(g,4);
+ const G=g.getGrid();
+ for(const k of lost){const [r,c]=k.split(',').map(Number);assert.ok(G.has((r+1)+','+c),'regrown at '+k+' (shifted by the new row)')}
+ assert.equal(g.getRegrow(),null,'growth finished');
+ run(g,3);
+ assert.equal(G.size,16,'new row of 11 plus the regrown column, nothing broke again');
+});
+
+test('an earned collapse does not grow back',()=>{
+ const g=loadGame();
+ board(g,[[0,4,2],[0,5,3],[1,4,7],[1,5,7],[2,4,7],[2,5,7],[3,4,9],[3,5,9]]);
+ g.bolster([...g.getGrid().values()]);
+ const a=g.getGrid().get('0,4');a.cap=a.load*1.6;
+ g.removeCell(g.getGrid().get('0,5'));
+ run(g,1.2);
+ assert.equal(g.getRegrow(),null);
+ assert.equal(g.getState().state,'won','the board was cleared and nothing grew back');
 });

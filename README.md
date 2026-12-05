@@ -18,9 +18,11 @@ Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen.
 
 **Tragfähigkeit.** Jede Murmel trägt das Gewicht aller Murmeln, die über sie an der oberen Bande hängen. Die Last fließt über die Nachbarn nach oben, senkrechte Verbindungen tragen dabei mehr als seitliche. Wer Stützen wegschießt, verlagert die Last auf die verbliebenen Verbindungen. Eine überlastete Verbindung knackt, reißt sichtbar an der Stelle, an der die Murmel hängt, und bricht schließlich. Alles, was darunter hängt, fällt herunter. Frisch erzeugte Karten sind immer stabil.
 
-**Wer den Einsturz verursacht.** Das Spiel merkt sich, ob eine Verbindung durch Wegschießen, Sprengen oder Treffer überlastet wurde oder nur durch Murmeln, die man unten angehängt hat. Ein verdienter Einsturz zählt wie ein normaler Abwurf. Bricht eine Traube nur unter dem Gewicht angehängter Murmeln, gibt es keine Punkte, es dröhnt dumpf und sofort rückt eine neue Reihe nach. Stapeln lohnt sich daher nicht.
+**Wer den Einsturz verursacht.** Das Spiel merkt sich, ob eine Verbindung durch Wegschießen, Sprengen oder Treffer überlastet wurde oder nur durch Murmeln, die man unten angehängt hat. Ein verdienter Einsturz zählt wie ein normaler Abwurf. Bricht eine Traube nur unter dem Gewicht angehängter Murmeln, gibt es keine Punkte, die Kombo verfällt, es dröhnt dumpf und sofort rückt eine neue Reihe nach. Danach wachsen die Murmeln von der Bruchstelle aus Schritt für Schritt nach, bis wieder alle Plätze besetzt sind, an denen Murmeln abgebrochen sind. Die nachgewachsenen Murmeln übernehmen teils die Farbe ihrer Nachbarn und hängen stabil.
 
 **Schadensmodell.** Schaden entsteht nur durch echte Treffer: durch den Einschlag der geschossenen Murmel, durch herabfallende Murmeln, durch die Druckwelle der Stahlkugel und vor allem durch Splitter. Splitter fliegen physikalisch, prallen an hängenden Murmeln ab und richten Schaden nach ihrer Bewegungsenergie an. Große, schnelle Splitter treffen hart, Staub richtet nichts an. Jeder Treffer hinterlässt genau an der Einschlagstelle einen Sprungstern mit kurzem Aufblitzen, abplatzenden Glaskrümeln und einem Klirren. Mehrere Treffer ergeben mehrere Sterne, die mit dem Schaden wachsen und sich mit der Murmel mitdrehen. Kurz vor dem Bruch wird Glas milchig und von feinen Sprüngen durchzogen. Ab vollem Schaden zerbricht die Murmel unabhängig von der Farbe, und zwar vom größten Sprung aus. Ihre Splitter treffen wieder die Nachbarn.
+
+**Murmeln.** 69 Murmeltypen aus 28 gemeinfreien Fotografien: antike Porzellanmurmeln mit Schlingen, Katzenaugen, Klarglas, Rauchquarz, deckende Einfarbige, Ton und mehr. Wie viele Typen auf einer Karte vorkommen, wird zufällig bestimmt.
 
 **Materialien.** Tonmurmeln sind leichter und tragen weniger, zerbröseln dumpf in viele matte Stücke und springen kaum. Glasmurmeln splittern wie bisher. Die Stahlkugel wiegt so viel wie drei Glasmurmeln, belastet ihre Aufhängung entsprechend und bekommt keine Risse.
 
@@ -32,7 +34,7 @@ Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen.
 - `dist/index.html`: editierbare Spielquelle mit externen Bildern, läuft über einen lokalen Webserver, zum Beispiel `python3 -m http.server` im Ordner `dist`.
 - `dist/assets/`: Murmelatlas, Oberflächen, Umgebungsbilder, Planck.js und Metadaten der Fotos.
 - `dist/credits.html`: Quellen und Lizenzen.
-- `tests/game.test.cjs`: 28 Prüfungen der Regeln, der Kartenerzeugung, der Schussphysik, der Lastverteilung, des Schadensmodells, der Verursacherregel und der Materialien. Aufruf: `node --test tests/game.test.cjs`.
+- `tests/game.test.cjs`: 30 Prüfungen der Regeln, der Kartenerzeugung, der Schussphysik, der Lastverteilung, des Schadensmodells, der Verursacherregel, des Nachwachsens und der Materialien. Aufruf: `node --test tests/game.test.cjs`.
 - `scripts/package-offline.py`: baut `Start_Offline.html` neu aus `dist/index.html`, mit Zielpfad als Argument zusätzlich die ZIP.
 
 ## Quellen und Lizenzen
