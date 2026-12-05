@@ -200,10 +200,11 @@ test('an overloaded joint cracks, then breaks and drops what hangs below',()=>{
  board(g,[[0,5,2],[1,5,7],[2,5,7],[2,6,7],[3,5,9],[3,6,9],[4,5,11]]);
  g.bolster([...g.getGrid().values()]);
  const top=g.getGrid().get('0,5');
- top.cap=top.load*1.05;
- run(g,.5);
- assert.ok(top.dmg>0,'creep damage while near the limit');
- run(g,1.5);
+ top.cap=top.load*.8;
+ run(g,.4);
+ assert.ok(top.dmg>0,'creep damage while overloaded');
+ assert.equal(g.getState().cells,7,'it cracks first and does not snap at once');
+ run(g,1.2);
  assert.equal(g.getState().cells,0,'the whole hanging bunch came down');
  assert.equal(g.getState().state,'won','an empty board counts as cleared');
  assert.ok(g.getState().score>0,'structural drops score');
@@ -347,6 +348,19 @@ test('a hard bounce shakes and cracks the struck marble',()=>{
  assert.ok(q.dmg>0&&q.imps.length>0,'crack where it was struck');
 });
 
+test('splinters from one burst crack fresh neighbours but cannot shatter them',()=>{
+ const g=loadGame(5);
+ const rows=[];for(let r=0;r<5;r++)for(let c=0;c<(r%2?11:12);c++)rows.push([r,c,(r*5+c)%6]);
+ board(g,rows);g.bolster([...g.getGrid().values()]);
+ const c=g.pos(2,5),q=g.getGrid().get('2,5');g.removeCell(q);
+ for(let i=0;i<3;i++)g.shatter({x:c.x+i*.5,y:c.y,t:q.t,q:[0,0,0,1],energy:900});
+ const n=g.getState().cells;run(g,.5);
+ const cracked=[...g.getGrid().values()].filter(m=>m.dmg>.03).length;
+ assert.ok(cracked>=2,'neighbours show splinter damage');
+ assert.equal(g.getState().cells,n,'no chain reaction from a single burst');
+ assert.ok(Math.max(...[...g.getGrid().values()].map(m=>m.dmg))<=.31,'damage per burst is limited');
+});
+
 test('a self inflicted collapse brings mixed rows until the front is back where it broke off',()=>{
  const g=loadGame();
  board(g,[[0,5,2],[1,5,7],[2,5,7]]);
@@ -355,7 +369,7 @@ test('a self inflicted collapse brings mixed rows until the front is back where 
  for(const [r,c] of [[3,5],[4,5],[5,5]]){const q=g.addCell(r,c,9);q.shot=true}
  g.computeLoads();
  const front=g.pos(5,5).y,score=g.getState().score;
- run(g,.6);
+ run(g,2);
  assert.ok(!g.getGrid().has('5,5'),'the bunch came down');
  run(g,6);
  assert.equal(g.getPenalty(),null,'rows stopped coming');

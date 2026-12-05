@@ -662,7 +662,7 @@ function touch(u,o,j,px,py,nx,ny){
   if(u.damage>u.strength&&!u.dead){u.dead=true;breakQueue.push({m:u,px,py,energy:dv})}
  }else if(u.kind==='grid'){
   const dv=j/.785/PS;u.vx+=nx*dv*.16;u.vy+=ny*dv*.16;tremble=Math.max(tremble,.4);
-  if(o&&o.kind==='faller'&&dv>140)hurtAt(u,(dv-140)/1500,px,py);
+  if(o&&o.kind==='faller'&&dv>140)hurtAt(u,burstShare(u,(dv-140)/1500),px,py);
   else if(o&&o.kind==='shard'&&o.body)shardHit(u,o,j/o.body.getMass()/PS,px,py);
  }else if(u.kind==='shard'&&o&&o.kind==='wall'&&j>.02)tick(px,.8);
 }
@@ -695,14 +695,19 @@ function hurtAt(q,amt,px,py,pz){
  return add;
 }
 function hurt(q,amt){const c=cellXY(q),a=rnd(TAU);return hurtAt(q,amt,c.x+Math.cos(a)*R,c.y+Math.sin(a)*R)}
+const BURST_T=.8,BURST_CAP=.3,RESERVE=[1.9,2.3],CREEP=.9;
+function burstShare(q,amt,cap=BURST_CAP){
+ if(clock-(q.wT??-9)>BURST_T){q.wT=clock;q.wSum=0}
+ const a=Math.min(amt,cap-q.wSum);if(a<=0)return 0;q.wSum+=a;return a;
+}
 function shardHit(q,s,vn,px,py){
  if(!(vn>0))return;
- const E=.5*s.area*(s.t===STEEL?4:MAT[s.t].kind==='clay'?.85:1)*vn*vn,dmg=clamp((E-4e5)/6e7,0,.25);
+ const E=.5*s.area*(s.t===STEEL?4:MAT[s.t].kind==='clay'?.85:1)*vn*vn,dmg=burstShare(q,clamp((E-4e5)/6e7,0,.25),s.blast?.75:BURST_CAP);
  if(dmg>.003)hurtAt(q,dmg,px,py,R*(.25+Math.min(.6,s.z/30)));
 }
 function nearCells(x,y,out){out.length=0;const r0=Math.round((y-Y0)/RH);for(let r=r0-1;r<=r0+1;r++){if(r<0)continue;const off=(r+parity)%2?R:0,c0=Math.round((x-X0-off)/D);for(let c=c0-1;c<=c0+1;c++){const q=grid.get(key(r,c));if(q)out.push(q)}}return out}
 const nearTmp=[];
-function bolster(list,lo=1.18,hi=1.45){computeLoads();loadVersion=gridVersion;for(const q of list)q.cap=Math.max(q.cap,q.load*rnd(lo,hi))}
+function bolster(list,lo=RESERVE[0],hi=RESERVE[1]){computeLoads();loadVersion=gridVersion;for(const q of list)q.cap=Math.max(q.cap,q.load*rnd(lo,hi))}
 function cellXY(q){const p=pos(q.r,q.c);return {x:p.x+q.ox,y:p.y+q.oy}}
 
 function spawnFaller(x,y,t,q,vx,vy,dmg=0,seed=Math.random(),imps=[]){
@@ -735,7 +740,7 @@ function shatter(o){
   const k=c.pts.length,v=new Float32Array(k*2),l=new Float32Array(k*2);let rad=0;
   for(let i=0;i<k;i++){l[i*2]=c.pts[i][0];l[i*2+1]=c.pts[i][1];v[i*2]=(c.pts[i][0]-c.cx)*R;v[i*2+1]=(c.pts[i][1]-c.cy)*R;rad=Math.max(rad,Math.hypot(v[i*2],v[i*2+1]))}
   const s={kind:'shard',t:o.t,q:o.q,x:o.x+c.cx*R,y:o.y+c.cy*R,ang:0,v,l,lc:[c.cx,c.cy],vx,vy,w:rnd(-17,17)*e,z:.6,vz:rnd(30,380)*Math.sqrt(e)*(area<70?1.25:.8)*(clay?.45:1),
-   flip:Math.random()<.3?1:0,th:clay?clamp(Math.sqrt(area)*.28,1.8,4.6):clamp(Math.sqrt(area)*.2,1.2,3.6),matte:clay?.12:1,glint:0,gph:rnd(TAU),grate:rnd(3,10),age:0,life:rnd(5,8),alpha:1,area,rad,body:null,gone:false,bounces:0};
+   flip:Math.random()<.3?1:0,th:clay?clamp(Math.sqrt(area)*.28,1.8,4.6):clamp(Math.sqrt(area)*.2,1.2,3.6),matte:clay?.12:1,glint:0,gph:rnd(TAU),grate:rnd(3,10),age:0,life:rnd(5,8),alpha:1,area,rad,body:null,gone:false,bounces:0,blast:!!o.blast};
   if(world&&area>30&&shardBodies<MAX_SHARD_BODIES){
    const hull=simplifyPoly(c.pts,8).map(p=>V2((p[0]-c.cx)*R,(p[1]-c.cy)*R));
    s.body=world.createBody({type:'dynamic',position:V2(s.x,s.y),angularDamping:.8});
@@ -961,16 +966,16 @@ function structureStep(h){
  if(loadVersion!==gridVersion){computeLoads();loadVersion=gridVersion}
  const broken=[];
  for(const q of grid.values()){
-  const eff=q.cap*(1-.55*Math.min(1,q.dmg)),r=q.load/eff,ro=q.own/eff;
-  if(r>.85&&MAT[q.t].brit>0){
-   const add=(r-.85)*.9*h,earned=ro>.85?(ro-.85)/(r-.85):0;
+  const eff=q.cap*(1-.55*Math.min(1,q.dmg)),r=q.load/eff,ro=q.own/(q.cap*(1-.55*Math.min(1,Math.max(0,q.dmg-q.dmgStack))));
+  if(r>CREEP&&MAT[q.t].brit>0){
+   const add=Math.min(1.1,(r-CREEP)*.8+Math.max(0,r-1)*2.4)*h,earned=ro>CREEP?Math.min(1,(ro-CREEP)/(r-CREEP)):0;
    q.dmgStack+=add*(1-earned);q.creak+=add;
-   addImp(q,[q.ux*.75,q.uy*.75,.66],add,0,'joint');
+   addImp(q,[q.ux*.75,q.uy*.75,.66],add,r>1?Math.min(.8,(r-1)*1.5):0,'joint');
    q.dmg+=add;
    if(q.creak>.05){q.creak=0;creak(pos(q.r,q.c).x);q.vx+=rnd(-12,12);q.vy+=rnd(4,16);tremble=Math.max(tremble,.3)}
   }
   if(q.dmg>=1)broken.push([q,q.dmgStack>q.dmg*.5]);
-  else if(r>1.08)broken.push([q,ro<=.95]);
+  else if(!MAT[q.t].brit&&r>1.3)broken.push([q,ro<=1]);
  }
  if(broken.length)structuralBreak(broken);
 }
@@ -987,7 +992,7 @@ function structuralBreak(pairs){
  for(const q of drop){removeCell(q);if(q.t!==STEEL&&!types.includes(q.t))types.push(q.t)}
  emitDrop(drop,o);cleared+=list.length+drop.length;
  if(!reduced)shake=Math.max(shake,Math.min(6,1+drop.length*.25));vibrate(drop.length?[30,20,40+Math.min(80,drop.length*4)]:[18]);
- if(stacked){groan(o.x);combo=0;startPenalty(Math.max(...[...list,...drop].map(q=>pos(q.r,q.c).y)),types);addRow(penalty.types,true);penalty.rows++;penalty.next=clock+.42}
+ if(stacked){groan(o.x);combo=0;const fresh=!penalty;startPenalty(Math.max(...[...list,...drop].map(q=>pos(q.r,q.c).y)),types);if(fresh){addRow(penalty.types,true);penalty.rows++;penalty.next=clock+.42}}
  else{
   const mult=Math.min(5,1+Math.floor(Math.max(0,combo-1)/3));score+=(list.length*10+drop.length*30)*mult;
   const now=activeTypes(),vanished=before.filter(t=>!now.includes(t));if(vanished.length&&grid.size)score+=vanished.length*500;
