@@ -10,7 +10,7 @@ Das Repository herunterladen und **Start_Offline.html** im Browser öffnen. Foto
 
 ## Steuerung
 
-Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen. Mindestens drei gleiche Murmeln verbinden. Die Stahlkugel sprengt bei Berührung ihre Nachbarn. Tastatur: Pfeil links und rechts zielen, Leertaste schießt, P pausiert, M schaltet den Ton. Zwei Sekunden auf der oberen Leiste halten startet bei Level 1 neu.
+Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen. Mindestens drei gleiche Murmeln verbinden. Die Stahlkugel sprengt bei Berührung ihre Nachbarn. Tastatur: Pfeil links und rechts zielen, Leertaste schießt, P pausiert, M schaltet den Ton. Das Lautsprechersymbol rechts oben neben dem Punktestand schaltet den Ton ebenfalls ein und aus, die Einstellung bleibt gespeichert. Zwei Sekunden auf der oberen Leiste halten startet bei Level 1 neu.
 
 ## Neu gegenüber Marble Shooter
 
@@ -22,7 +22,7 @@ Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen.
 
 **Schadensmodell.** Schaden entsteht nur durch echte Treffer: durch den Einschlag der geschossenen Murmel, durch herabfallende Murmeln, durch die Druckwelle der Stahlkugel und vor allem durch Splitter. Splitter fliegen physikalisch, prallen an hängenden Murmeln ab und richten Schaden nach ihrer Bewegungsenergie an. Große, schnelle Splitter treffen hart, Staub richtet nichts an. Jeder Treffer hinterlässt genau an der Einschlagstelle einen Sprungstern mit kurzem Aufblitzen, abplatzenden Glaskrümeln und einem Klirren. Mehrere Treffer ergeben mehrere Sterne, die mit dem Schaden wachsen und sich mit der Murmel mitdrehen. Kurz vor dem Bruch wird Glas milchig und von feinen Sprüngen durchzogen. Ab vollem Schaden zerbricht die Murmel unabhängig von der Farbe, und zwar vom größten Sprung aus. Ihre Splitter treffen wieder die Nachbarn. Die Splitter eines einzelnen Bruchs können eine heile Murmel aber nur anknacksen und nicht zerschlagen. Zerbrechen kann sie erst, wenn sie schon vorher Sprünge hatte, sodass keine Kettenreaktion ohne erkennbaren Anlass durch das Feld läuft. Nur die Splitter der Stahlkugel sind stark genug, um auch heile Murmeln in der Nähe zu zerlegen.
 
-**Murmeln.** 69 Murmeltypen aus 28 gemeinfreien Fotografien: antike Porzellanmurmeln mit Schlingen, Katzenaugen, Klarglas, Rauchquarz, deckende Einfarbige, Ton und mehr. Wie viele Typen auf einer Karte vorkommen, wird zufällig bestimmt.
+**Murmeln.** 68 Murmeltypen aus 28 gemeinfreien Fotografien: antike Porzellanmurmeln mit Schlingen, Katzenaugen, Klarglas, Rauchquarz, deckende Einfarbige, Ton und mehr. Wie viele Typen auf einer Karte vorkommen, wird zufällig bestimmt.
 
 **Materialien.** Tonmurmeln sind leichter und tragen weniger, zerbröseln dumpf in viele matte Stücke und springen kaum. Glasmurmeln splittern wie bisher. Die Stahlkugel wiegt so viel wie drei Glasmurmeln, belastet ihre Aufhängung entsprechend und bekommt keine Risse.
 
@@ -34,7 +34,7 @@ Mit Finger oder Maus auf die Stelle zeigen, die man treffen will, und loslassen.
 - `dist/index.html`: editierbare Spielquelle mit externen Bildern, läuft über einen lokalen Webserver, zum Beispiel `python3 -m http.server` im Ordner `dist`.
 - `dist/assets/`: Murmelatlas, Oberflächen, Umgebungsbilder, Planck.js und Metadaten der Fotos.
 - `dist/credits.html`: Quellen und Lizenzen.
-- `tests/game.test.cjs`: 31 Prüfungen der Regeln, der Kartenerzeugung, der Schussphysik, der Lastverteilung, des Schadensmodells, der Verursacherregel, der Strafreihen und der Materialien. Aufruf: `node --test tests/game.test.cjs`.
+- `tests/game.test.cjs`: 32 Prüfungen der Regeln, der Kartenerzeugung, der Schussphysik, der Lastverteilung, des Schadensmodells, der Verursacherregel, der Strafreihen, der Materialien und des Tonschalters. Aufruf: `node --test tests/game.test.cjs`.
 - `scripts/package-offline.py`: baut `Start_Offline.html` neu aus `dist/index.html`, mit Zielpfad als Argument zusätzlich die ZIP.
 
 ## Quellen und Lizenzen

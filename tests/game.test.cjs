@@ -10,10 +10,11 @@ const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 const planckSource=fs.readFileSync(path.join(__dirname,'../dist/assets/planck.min.js'),'utf8');
 const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 
+const KEY='marble-break-v1';
 function loadGame(seed=43121){
  let hook;
  const noop=()=>{};
- const element=()=>({width:864,height:1360,clientWidth:432,clientHeight:680,style:{},textContent:'',parentElement:{clientWidth:432,clientHeight:680,getBoundingClientRect:()=>({left:0,top:0,width:432,height:680})},addEventListener:noop,setAttribute:noop,focus:noop,getBoundingClientRect:()=>({left:0,top:0,width:432,height:680}),getContext:()=>null,setPointerCapture:noop});
+ const element=()=>({width:864,height:1360,clientWidth:432,clientHeight:680,style:{},textContent:'',parentElement:{clientWidth:432,clientHeight:680,getBoundingClientRect:()=>({left:0,top:0,width:432,height:680})},addEventListener:noop,attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},classList:{set:new Set(),toggle(c,f){f?this.set.add(c):this.set.delete(c)},contains(c){return this.set.has(c)}},focus:noop,getBoundingClientRect:()=>({left:0,top:0,width:432,height:680}),getContext:()=>null,setPointerCapture:noop});
  const elements=new Map(),storage=new Map();
  const sandbox={document:{hidden:false,getElementById:id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)},addEventListener:noop},
   navigator:{vibrate:noop},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},
@@ -26,11 +27,24 @@ function loadGame(seed=43121){
  vm.runInContext(source,context,{filename:'dist/index.html'});
  assert.ok(hook,'test hook');
  hook.startLevel();hook.finishIntro();
+ hook.elements=elements;hook.storage=storage;
  return hook;
 }
 function board(g,rows,type=0){g.clearGrid();g.set({parity:0,state:'playing',combo:0,misses:5});for(const [r,c,t] of rows)g.addCell(r,c,t??type)}
 function run(g,seconds){for(let i=0;i<seconds*60;i++)g.step(1/60)}
 const up=-Math.PI/2;
+
+test('the speaker button switches the sound and remembers it',()=>{
+ const g=loadGame();
+ const b=g.elements.get('snd');
+ assert.ok(b,'the button exists');
+ assert.equal(g.isMuted(),false);assert.equal(b.classList.contains('off'),false);assert.equal(b.attrs['aria-label'],'Ton aus');
+ g.setMuted(true);
+ assert.equal(g.isMuted(),true);assert.equal(b.classList.contains('off'),true);assert.equal(b.attrs['aria-pressed'],'false');
+ assert.equal(JSON.parse(g.storage.get(KEY)).muted,true,'stored for the next visit');
+ g.setMuted(false);
+ assert.equal(JSON.parse(g.storage.get(KEY)).muted,false);assert.equal(b.attrs['aria-label'],'Ton aus');
+});
 
 test('levels are procedural: type counts vary, everything hangs from the ceiling',()=>{
  const g=loadGame(7),counts=new Set(),shapes=new Set(),paints=new Set();
@@ -51,10 +65,11 @@ test('levels are procedural: type counts vary, everything hangs from the ceiling
  assert.ok(paints.size>=5,'many colour patterns');
 });
 
-test('the marble pool holds 69 photographed types plus the steel ball',()=>{
+test('the marble pool holds 68 photographed types plus the steel ball',()=>{
  const g=loadGame();
- assert.equal(g.MARBLES.length,69);assert.equal(g.STEEL,69);
- assert.equal(new Set(g.MARBLES.map(m=>m.name)).size,69,'every type has its own name');
+ assert.equal(g.MARBLES.length,68);assert.equal(g.STEEL,68);
+ assert.equal(new Set(g.MARBLES.map(m=>m.name)).size,68,'every type has its own name');
+ assert.ok(!g.MARBLES.some(m=>m.name==='Grasgrün'),'the plain olive type is gone');
  const picked=g.pickTypes(10);assert.equal(new Set(picked).size,10);
 });
 
